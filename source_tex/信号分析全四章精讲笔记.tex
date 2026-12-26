@@ -1,0 +1,1158 @@
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{float}
+\usepackage{setspace}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\lhead{信号分析四章总复习笔记}
+\rhead{课件精讲版}
+\cfoot{\thepage}
+
+\titleformat{\section}{\Large\bfseries\color{blue!60!black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!45!black}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{blue!35!black}}{\thesubsubsection}{0.8em}{}
+
+\setstretch{1.18}
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+\renewcommand{\arraystretch}{1.25}
+
+\newtcolorbox{keypoint}{
+  breakable,
+  colback=red!3,
+  colframe=red!60!black,
+  title=重点,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{methodbox}[1]{
+  breakable,
+  colback=blue!3,
+  colframe=blue!60!black,
+  title=#1,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{warningbox}{
+  breakable,
+  colback=yellow!6,
+  colframe=orange!70!black,
+  title=易错提醒,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{summarybox}[1]{
+  breakable,
+  colback=green!4,
+  colframe=green!45!black,
+  title=#1,
+  fonttitle=\bfseries
+}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\jj}{\mathrm{j}}
+\newcommand{\ddt}{\,\mathrm{d}t}
+\newcommand{\ddtau}{\,\mathrm{d}\tau}
+\newcommand{\FT}{\mathcal{F}}
+\newcommand{\LT}{\mathcal{L}}
+\newcommand{\ILT}{\mathcal{L}^{-1}}
+\newcommand{\Sa}{\mathrm{Sa}}
+\newcommand{\rect}{\mathrm{rect}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries 信号分析四章总复习笔记（精讲补充版）}\\[0.6em]
+{\large 依据《第1章2026》《第2章2026》《第3章2026》《信息分析 第4章-Jiang ok》课件整理并补充}\\[0.4em]
+{\normalsize 本版重点强化：知识框架、重点公式、解题模板、同类题思考路径、易错点与复习建议}
+\end{center}
+
+\begin{summarybox}{怎么使用这份笔记}
+这份笔记不是把课件重新抄一遍，而是把课件内容重组为适合复习和做题的结构。阅读顺序建议为：
+\begin{enumerate}
+  \item 先看每章开头的\textbf{知识主线}，建立本章地图；
+  \item 再看\textbf{重点公式与结论}，明确考试常用工具；
+  \item 然后看\textbf{做题模板与思考路径}，把“会看”变成“会做”；
+  \item 最后看\textbf{易错点}，专门修正容易丢分的地方。
+\end{enumerate}
+\end{summarybox}
+
+\tableofcontents
+\newpage
+
+\section{第一章 信号与系统基础}
+
+\subsection{本章知识主线}
+第一章的核心不是公式计算，而是建立整门课的语言体系：
+\begin{enumerate}
+  \item 什么是\textbf{信号}，什么是\textbf{系统}；
+  \item 如何从不同角度对信号和系统进行\textbf{分类}；
+  \item 如何对信号做\textbf{时移、反转、伸缩、分解}等基本运算；
+  \item 为什么\textbf{冲激信号}和\textbf{阶跃信号}如此重要；
+  \item 为什么线性时不变系统（LTI）是后面各章的核心对象。
+\end{enumerate}
+
+\begin{keypoint}
+整门《信号分析》的主线只有一句话：\textbf{给定输入信号和系统，研究输出响应；给定目标输出，反推系统设计思路。}
+后面第2章时域法、第3章傅里叶法、第4章拉普拉斯法，都是围绕这句主线展开的不同分析工具。
+\end{keypoint}
+
+\subsection{什么是信号，什么是系统}
+\subsubsection{信号}
+信号是信息的物理载体，从数学角度看，信号就是一个或多个变量的函数。最常见的是时间信号 $x(t)$。
+
+从观察角度看，一个信号通常有三种描述方式：
+\begin{itemize}
+  \item \textbf{时域描述}：看信号随时间怎样变化；
+  \item \textbf{频域描述}：看信号中包含哪些频率成分；
+  \item \textbf{时频描述}：同时观察“什么时候出现了什么频率成分”。
+\end{itemize}
+
+\subsubsection{系统}
+系统是对输入信号进行采集、传输、处理、存储或控制的对象。若输入为 $x(t)$，输出为 $y(t)$，就记为
+\[
+ y(t)=T\{x(t)\}.
+\]
+这里 $T\{\cdot\}$ 表示系统对信号所做的变换。
+
+\begin{summarybox}{学习这一节时要真正理解什么}
+你不能只停留在“信号是函数、系统是装置”这种口头定义上。真正要理解的是：
+\begin{itemize}
+  \item \textbf{信号}强调“内容怎样变化”；
+  \item \textbf{系统}强调“这种变化经过处理后如何改变”；
+  \item 本课程的目标正是研究这种“变化到变化”的映射规律。
+\end{itemize}
+\end{summarybox}
+
+\subsection{信号的常见分类}
+信号的分类题在考试里通常不难，但很容易因为概念混淆而失分。要学会从多个维度同时判断。
+
+\begin{longtable}{p{0.2\textwidth}p{0.3\textwidth}p{0.4\textwidth}}
+\toprule
+分类角度 & 类型 & 判断标准或特点 \\
+\midrule
+时间变量 & 连续时间信号 / 离散时间信号 & 自变量是连续的 $t$ 或离散的 $n$ \\
+幅值变量 & 连续幅值 / 离散幅值 & 函数值是否连续可取 \\
+周期性 & 周期 / 非周期 & 是否存在最小正数 $T$ 使得 $x(t+T)=x(t)$ \\
+能量功率 & 能量信号 / 功率信号 & 看总能量是否有限、平均功率是否有限 \\
+因果性 & 因果 / 反因果 / 双边 & 信号是否在 $t<0$ 为零 \\
+实虚性 & 实信号 / 复信号 & 是否包含虚部 \\
+对称性 & 奇信号 / 偶信号 & 是否满足 $x(-t)=x(t)$ 或 $x(-t)=-x(t)$ \\
+确定性 & 确定信号 / 随机信号 & 是否可由确定解析式完全描述 \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{周期信号的判断}
+连续时间信号若存在 $T>0$ 使得
+\[
+ x(t+T)=x(t),
+\]
+则称为周期信号，最小正周期称为\textbf{基本周期}。
+
+若信号形如 $\cos(\omega_0 t+\varphi)$ 或 $\sin(\omega_0 t+\varphi)$，则基本周期为
+\[
+ T_0=\frac{2\pi}{\omega_0}.
+\]
+
+若是多个正弦信号之和，只有当各角频率之比是\textbf{有理数}时，合成信号才是周期信号。
+
+\subsubsection{能量与功率}
+连续时间信号的能量与平均功率定义为
+\[
+ E=\int_{-\infty}^{+\infty}|x(t)|^2\ddt,
+ \qquad
+ P=\lim_{T\to\infty}\frac{1}{2T}\int_{-T}^{T}|x(t)|^2\ddt.
+\]
+
+常见结论：
+\begin{itemize}
+  \item 有限时宽、有限幅值的信号通常是\textbf{能量信号}；
+  \item 周期信号通常是\textbf{功率信号}，且总能量发散；
+  \item 非零常数信号是功率信号，不是能量信号。
+\end{itemize}
+
+\begin{methodbox}{题型方法：如何快速做“信号分类题”}
+看到一个信号，建议固定按下面顺序判断：
+\begin{enumerate}
+  \item 先看定义域，判断连续时间还是离散时间；
+  \item 再看是否周期；
+  \item 再看 $t<0$ 时是否为零，判断因果性；
+  \item 再看 $x(-t)$ 与 $x(t)$ 的关系，判断奇偶性；
+  \item 最后根据能量和功率定义判断属于哪一类。
+\end{enumerate}
+这样做的好处是：不漏项，也不容易把“因果”和“稳定”混掉。
+\end{methodbox}
+
+\subsection{信号的基本运算与波形变换}
+信号运算是第一章最实用的一部分，后面几乎所有画图题、卷积题、时移题、采样题都离不开它。
+
+\subsubsection{常见运算}
+设原始信号为 $x(t)$，则常见变换如下：
+\begin{longtable}{p{0.23\textwidth}p{0.28\textwidth}p{0.37\textwidth}}
+\toprule
+变换 & 数学表达 & 图像理解 \\
+\midrule
+幅值放缩 & $Ax(t)$ & 纵向拉伸或压缩，$A<0$ 时再上下翻折 \\
+时移 & $x(t-t_0)$ & 向右平移 $t_0$；若为 $x(t+t_0)$ 则向左平移 \\
+时间反转 & $x(-t)$ & 关于纵轴对称翻折 \\
+时间尺度变换 & $x(at)$ & $|a|>1$ 时横向压缩，$0<|a|<1$ 时横向拉伸 \\
+先反转再平移 & $x(t_0-t)$ & 常见于画图题，要先看成 $x(-(t-t_0))$ \\
+微分 & $\dfrac{\mathrm{d}x(t)}{\mathrm{d}t}$ & 强调突变和斜率变化 \\
+积分 & $\int_{-\infty}^{t}x(\tau)\ddtau$ & 累积量，通常更平滑 \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{偶分量与奇分量分解}
+任何信号都可以唯一分解为偶分量和奇分量之和：
+\[
+ x(t)=x_e(t)+x_o(t),
+\]
+其中
+\[
+ x_e(t)=\frac{x(t)+x(-t)}{2},
+ \qquad
+ x_o(t)=\frac{x(t)-x(-t)}{2}.
+\]
+
+这个分解在判断对称性、简化傅里叶级数系数时特别重要。
+
+\begin{warningbox}
+画图题里最容易错的地方有两个：
+\begin{enumerate}
+  \item 把 $x(t-t_0)$ 错画成向左移；
+  \item 面对 $x(a t+b)$ 时不先提取比例因子，导致顺序混乱。
+\end{enumerate}
+建议统一写成
+\[
+ x[a(t-t_1)]
+\]
+先做伸缩和翻折，再做平移，顺序最稳妥。
+\end{warningbox}
+
+\begin{methodbox}{画图统一套路}
+对形如 $x(a t+b)$ 的题，强烈建议使用下面的固定流程：
+\begin{enumerate}
+  \item 先把自变量化为 $a(t-t_1)$ 的形式；
+  \item 判断是否有时间反转（看 $a$ 的符号）；
+  \item 判断是压缩还是拉伸（看 $|a|$）；
+  \item 最后处理平移（看 $t_1$ 的正负）；
+  \item 检查关键点：跳变点、端点、峰值点是否变换正确。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{奇异信号：单位阶跃、单位冲激、斜变信号、冲激偶}
+\subsubsection{单位阶跃信号}
+单位阶跃信号定义为
+\[
+ u(t)=
+ \begin{cases}
+ 0, & t<0,\\
+ 1, & t>0.
+ \end{cases}
+\]
+它的作用是“开关”和“截断”。很多分段函数都可以用阶跃函数改写，例如：
+\[
+ x(t)=f(t)[u(t-a)-u(t-b)]
+\]
+表示只在区间 $a<t<b$ 上保留 $f(t)$。
+
+\subsubsection{单位冲激信号}
+单位冲激函数 $\delta(t)$ 不是普通函数，而是广义函数。它满足：
+\[
+ \delta(t)=0\ (t\neq 0),\qquad \int_{-\infty}^{+\infty}\delta(t)\ddt=1.
+\]
+最重要的两个性质：
+\begin{itemize}
+  \item \textbf{筛选性质}
+  \[
+  x(t)\delta(t-t_0)=x(t_0)\delta(t-t_0);
+  \]
+  \item \textbf{抽样性质}
+  \[
+  \int_{-\infty}^{+\infty}x(t)\delta(t-t_0)\ddt=x(t_0).
+  \]
+\end{itemize}
+
+单位冲激与单位阶跃满足
+\[
+ \dfrac{\mathrm{d}u(t)}{\mathrm{d}t}=\delta(t),
+ \qquad
+ \int_{-\infty}^{t}\delta(\tau)\ddtau=u(t).
+\]
+
+\subsubsection{斜变信号与符号函数}
+斜变信号可写为
+\[
+ r(t)=t u(t).
+\]
+符号函数定义为
+\[
+ \operatorname{sgn}(t)=u(t)-u(-t).
+\]
+它们在后面傅里叶和拉普拉斯变换中会频繁出现。
+
+\subsubsection{冲激偶}
+冲激偶 $\delta'(t)$ 是冲激函数的导数，满足
+\[
+ \int_{-\infty}^{+\infty}x(t)\delta'(t)\ddt=-x'(0).
+\]
+
+\begin{keypoint}
+只要题目中出现 $\delta(t)$、$u(t)$、$\delta'(t)$，就不能再只把它们当作普通函数看待，而要立刻切换到“广义函数运算”的思维方式。
+\end{keypoint}
+
+\subsection{信号的分解}
+任何连续时间信号都可以分解成冲激信号的加权积分：
+\[
+ x(t)=\int_{-\infty}^{+\infty}x(\tau)\delta(t-\tau)\ddtau.
+\]
+这个式子非常重要，因为它说明：
+\begin{itemize}
+  \item 只要知道系统对 $\delta(t)$ 的响应；
+  \item 再利用线性和时不变性；
+  \item 就能推出系统对任意输入的响应。
+\end{itemize}
+这正是冲激响应和卷积公式的理论基础。
+
+\subsection{系统的分类}
+系统常见分类如下：
+\begin{itemize}
+  \item \textbf{线性 / 非线性}：是否满足叠加性与齐次性；
+  \item \textbf{时不变 / 时变}：输入延迟是否导致输出同样延迟；
+  \item \textbf{因果 / 非因果}：当前输出是否只依赖当前及过去输入；
+  \item \textbf{稳定 / 不稳定}：有界输入是否必然产生有界输出；
+  \item \textbf{无记忆 / 有记忆}：输出是否只与当前时刻输入有关；
+  \item \textbf{可逆 / 不可逆}：是否能由输出唯一恢复输入。
+\end{itemize}
+
+\subsubsection{线性的判断}
+若对任意输入 $x_1(t),x_2(t)$ 和常数 $a,b$ 都有
+\[
+ T\{a x_1(t)+b x_2(t)\}=aT\{x_1(t)\}+bT\{x_2(t)\},
+\]
+则系统线性。
+
+\subsubsection{时不变性的判断}
+若输入延迟 $t_0$ 后，输出也仅延迟 $t_0$，即
+\[
+ T\{x(t-t_0)\}=y(t-t_0),
+\]
+则系统时不变。
+
+\subsubsection{BIBO 稳定}
+若任意有界输入 $|x(t)|\le M_x<\infty$ 都使输出满足 $|y(t)|\le M_y<\infty$，则系统是 BIBO 稳定的。
+对于 LTI 系统，一个非常重要的判据是
+\[
+ \int_{-\infty}^{+\infty}|h(t)|\ddt<\infty
+\]
+则系统 BIBO 稳定。
+
+\subsection{LTI 系统的核心地位}
+LTI 系统之所以重要，是因为它既足够接近很多实际系统，又具有非常漂亮的数学结构。
+
+若系统是 LTI，且冲激响应为 $h(t)$，则任意输入 $x(t)$ 的输出为
+\[
+ y(t)=x(t)*h(t)=\int_{-\infty}^{+\infty}x(\tau)h(t-\tau)\ddtau.
+\]
+这就是卷积积分。
+
+\begin{summarybox}{第一章一定要记住的四件事}
+\begin{enumerate}
+  \item 时移、反转、伸缩是最基础也最常考的图形变换；
+  \item 阶跃和冲激是后面所有系统分析方法的基础积木；
+  \item 判断系统性质时，线性和时不变要严格按定义检验；
+  \item LTI 系统完全由冲激响应 $h(t)$ 决定。
+\end{enumerate}
+\end{summarybox}
+
+\begin{methodbox}{第一章做题思路总模板}
+遇到第一章题目时，建议这样想：
+\begin{enumerate}
+  \item 如果是画图题，先处理自变量，再处理函数值；
+  \item 如果是阶跃/冲激题，优先用性质，不要硬算；
+  \item 如果是系统判定题，严格把定义写出来逐项检验；
+  \item 如果题目提到 LTI，就立刻想到“冲激响应 + 卷积”的思路。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{第二章 连续时间系统的时域分析}
+
+\subsection{本章知识主线}
+第二章研究的是：已知系统微分方程，如何在\textbf{时域}中求系统响应。课件主线很清楚：
+\begin{enumerate}
+  \item 建立系统数学模型；
+  \item 用经典法求解常系数线性微分方程；
+  \item 处理 $0^-$ 到 $0^+$ 的跳变；
+  \item 区分零输入响应、零状态响应、全响应；
+  \item 引入冲激响应、阶跃响应和卷积法；
+  \item 用卷积性质简化计算。
+\end{enumerate}
+
+\begin{keypoint}
+第二章最关键的能力不是“会解一个微分方程”，而是\textbf{知道当前这道题应该用经典法、跳变法、冲激响应法，还是卷积法}。
+\end{keypoint}
+\subsection{系统数学模型的建立}
+课件中给出的系统模型主要来自电路系统和机械系统。虽然对象不同，但本质相同：\textbf{根据物理定律建立输入和输出之间的微分方程。}
+
+常见形式写为
+\[
+ a_n y^{(n)}(t)+a_{n-1}y^{(n-1)}(t)+\cdots+a_1 y'(t)+a_0 y(t)
+ =b_m x^{(m)}(t)+\cdots+b_1 x'(t)+b_0 x(t).
+\]
+
+理解这个模型时要抓住三点：
+\begin{itemize}
+  \item 左边描述系统内部储能、耗能和耦合规律；
+  \item 右边描述输入激励怎样作用到系统；
+  \item 初始条件描述系统在 $t=0^-$ 时的内部状态。
+\end{itemize}
+
+\subsection{常系数线性微分方程的经典解法}
+
+\subsubsection{总思路}
+对于常系数线性微分方程，经典法的核心结构是
+\[
+ y(t)=y_h(t)+y_p(t),
+\]
+即
+\begin{itemize}
+  \item $y_h(t)$：齐次解，也称自由响应部分；
+  \item $y_p(t)$：特解，也称强迫响应部分。
+\end{itemize}
+如果再按起始状态和输入来源划分，则
+\[
+ y(t)=y_{zi}(t)+y_{zs}(t),
+\]
+其中 $y_{zi}(t)$ 是零输入响应，$y_{zs}(t)$ 是零状态响应。
+
+\subsubsection{齐次解：由特征根决定}
+将齐次方程写成
+\[
+ a_n y^{(n)}(t)+a_{n-1}y^{(n-1)}(t)+\cdots+a_0 y(t)=0,
+\]
+令 $y_h(t)=\e^{\lambda t}$，可得特征方程
+\[
+ a_n \lambda^n+a_{n-1}\lambda^{n-1}+\cdots+a_0=0.
+\]
+
+不同特征根对应的齐次解形式如下：
+\begin{longtable}{p{0.28\textwidth}p{0.56\textwidth}}
+\toprule
+特征根类型 & 齐次解形式 \\
+\midrule
+$n$ 个互异实根 $\lambda_i$ & $C_1\e^{\lambda_1 t}+\cdots +C_n\e^{\lambda_n t}$ \\
+实根 $\lambda$ 为 $k$ 重根 & $(C_1+C_2 t+\cdots +C_k t^{k-1})\e^{\lambda t}$ \\
+共轭复根 $\alpha\pm \jj\beta$ & $\e^{\alpha t}(C_1\cos \beta t+C_2\sin \beta t)$ \\
+复根是 $k$ 重根 & $\e^{\alpha t}$ 乘以关于 $t$ 的 $k-1$ 次多项式，再乘 $\cos\beta t$ 和 $\sin\beta t$ 的线性组合 \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{特解：由激励信号形式决定}
+特解不是由系统本身决定，而是由输入 $x(t)$ 的形式决定。常见待定形式如下：
+\begin{longtable}{p{0.3\textwidth}p{0.48\textwidth}}
+\toprule
+输入形式 & 特解试探形式 \\
+\midrule
+常数 $K$ & 常数 $A$ \\
+多项式 $P_m(t)$ & 同阶多项式 \\
+指数 $\e^{\alpha t}$ & $A\e^{\alpha t}$ \\
+正弦/余弦 & $A\cos \omega t+B\sin \omega t$ \\
+多项式乘指数 & 多项式乘指数的同型形式 \\
+指数乘正弦/余弦 & $\e^{\alpha t}(A\cos\omega t+B\sin\omega t)$ \\
+\bottomrule
+\end{longtable}
+
+如果试探形式与齐次解重复，就必须乘以 $t^k$ 消去重合，其中 $k$ 为重复次数。
+
+\begin{warningbox}
+经典法最常见丢分点就是“特解与齐次解重复却没有乘 $t$”。
+判断口诀：\textbf{如果输入对应的试探形式已经出现在齐次解里，就乘 $t$；若重复 $k$ 次，就乘 $t^k$。}
+\end{warningbox}
+
+\begin{methodbox}{经典法解题模板}
+已知微分方程求全响应时，按下面 5 步走最稳：
+\begin{enumerate}
+  \item 写特征方程，求特征根；
+  \item 根据特征根写齐次解 $y_h(t)$；
+  \item 根据输入形式写特解 $y_p(t)$；
+  \item 用初始条件或跳变条件确定待定系数；
+  \item 合并得到全响应，并检查是否满足因果性与题目条件。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{$0^-$ 到 $0^+$：起始点跳变的处理}
+这一部分是第二章的难点。系统在 $t=0$ 附近是否发生跳变，不是靠感觉判断，而是看\textbf{方程右端是否含有冲激函数及其导数}。
+
+一般思路是对微分方程在 $0^-$ 到 $0^+$ 上积分：
+\[
+ \int_{0^-}^{0^+}\bigl(\text{方程两边}\bigr)\ddt.
+\]
+如果右侧有 $\delta(t)$，则某些状态量导数会发生有限突变；如果只有阶跃函数而没有冲激项，则通常最高阶状态量本身连续。
+
+\begin{summarybox}{关于跳变要记住的结论}
+\begin{itemize}
+  \item 阶跃激励一般导致导数层面变化，但不一定使响应本身跳变；
+  \item 冲激激励常常直接引起某阶导数或响应的瞬时突变；
+  \item 判断跳变时不要先猜，应从方程积分得到跳变量关系。
+\end{itemize}
+\end{summarybox}
+
+\subsection{零输入响应、零状态响应、自由响应、强迫响应}
+\subsubsection{概念区分}
+\begin{itemize}
+  \item \textbf{零输入响应} $y_{zi}(t)$：输入置零，只保留初始状态引起的响应；
+  \item \textbf{零状态响应} $y_{zs}(t)$：初始状态置零，只保留输入激励引起的响应；
+  \item \textbf{全响应}：$y(t)=y_{zi}(t)+y_{zs}(t)$；
+  \item \textbf{自由响应}：通常对应齐次解部分；
+  \item \textbf{强迫响应}：通常对应特解部分。
+\end{itemize}
+
+要注意：自由响应和零输入响应经常相关，但\textbf{不是任何情况下都能机械等同}；在零状态响应中，也可能包含与齐次解形式相同的项。
+
+\begin{methodbox}{这几种响应怎么不混淆}
+最稳妥的方法是盯住“由谁引起”：
+\begin{enumerate}
+  \item 由初始储能引起的是零输入响应；
+  \item 由外部激励引起的是零状态响应；
+  \item 按微分方程结构分，齐次解叫自由响应，特解叫强迫响应；
+  \item 计算时若拿不准，直接分别置“输入为零”和“初始状态为零”即可。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{冲激响应与阶跃响应}
+\subsubsection{定义}
+对 LTI 系统：
+\begin{itemize}
+  \item 输入 $\delta(t)$ 时的零状态响应称为\textbf{冲激响应}，记为 $h(t)$；
+  \item 输入 $u(t)$ 时的零状态响应称为\textbf{阶跃响应}，记为 $g(t)$。
+\end{itemize}
+
+\subsubsection{二者关系}
+因为
+\[
+ u'(t)=\delta(t),
+\]
+对 LTI 系统有
+\[
+ h(t)=\dfrac{\mathrm{d}g(t)}{\mathrm{d}t},
+ \qquad
+ g(t)=\int_{-\infty}^{t} h(\tau)\,\mathrm{d}\tau.
+\]
+若系统因果，上式也可写为
+\[
+ g(t)=\int_{0^-}^{t} h(\tau)\,\mathrm{d}\tau.
+\]
+
+\begin{keypoint}
+\textbf{知道 $h(t)$ 就等于知道整个 LTI 系统。} 因为任意输入都能分解成冲激分量叠加，而系统对每个冲激分量的响应完全由 $h(t)$ 决定。
+\end{keypoint}
+
+\subsection{卷积积分与卷积图解法}
+
+\subsubsection{卷积定义}
+对连续时间信号 $x(t)$ 和 $h(t)$，卷积定义为
+\[
+ y(t)=x(t)*h(t)=\int_{-\infty}^{+\infty}x(\tau)h(t-\tau)\ddtau.
+\]
+对因果 LTI 系统，零状态响应通常写为
+\[
+ y_{zs}(t)=\int_{0^-}^{t}x(\tau)h(t-\tau)\ddtau.
+\]
+
+\subsubsection{图解法的 4 个步骤}
+\begin{enumerate}
+  \item 取其中一个函数写成关于 $\tau$ 的形式；
+  \item 进行时间反转，得到如 $h(-\tau)$；
+  \item 再平移为 $h(t-\tau)$；
+  \item 与另一个函数相乘后，在重叠区间积分。
+\end{enumerate}
+
+\begin{methodbox}{卷积题最稳的思考顺序}
+卷积题不要一上来就积分。先做这三件事：
+\begin{enumerate}
+  \item 找两个函数的\textbf{支撑区间}；
+  \item 判断平移后什么时候开始有重叠、什么时候重叠结束；
+  \item 按重叠区间分段写积分。
+\end{enumerate}
+一旦区间判断正确，卷积基本就不会做错。
+\end{methodbox}
+
+\begin{warningbox}
+卷积图解法中最容易错的是积分上下限。要记住：上下限不是死记出来的，而是由\textbf{两个信号的重叠区间}决定的。
+\end{warningbox}
+
+\subsection{卷积的基本性质}
+\begin{align*}
+ x(t)*h(t)&=h(t)*x(t) && \text{交换律} \\
+ x(t)*[h_1(t)*h_2(t)]&=[x(t)*h_1(t)]*h_2(t) && \text{结合律} \\
+ x(t)*[h_1(t)+h_2(t)]&=x(t)*h_1(t)+x(t)*h_2(t) && \text{分配律}
+\end{align*}
+
+与冲激、阶跃相关的常用性质：
+\[
+ x(t)*\delta(t)=x(t),
+ \qquad
+ x(t)*\delta(t-t_0)=x(t-t_0),
+\]
+\[
+ x(t)*u(t)=\int_{-\infty}^{t}x(\tau)\,\mathrm{d}\tau.
+\]
+
+微分性质：
+\[
+ \dfrac{\mathrm{d}}{\mathrm{d}t}[x(t)*h(t)] = x'(t)*h(t)=x(t)*h'(t).
+\]
+
+这些性质在复杂卷积题里常常比直接积分更快。
+
+\begin{summarybox}{第二章高频结论速记}
+\begin{enumerate}
+  \item 经典法：全响应 $=$ 齐次解 $+$ 特解；
+  \item 零输入响应看初始状态，零状态响应看输入；
+  \item 冲激响应是 LTI 系统最核心的描述函数；
+  \item 阶跃响应和冲激响应互为积分、微分关系；
+  \item 卷积题先看重叠区间，再写积分；
+  \item 有冲激时一定要注意 $0^-$ 到 $0^+$ 的跳变。
+\end{enumerate}
+\end{summarybox}
+
+\begin{methodbox}{第二章做题总模板}
+若题目是“已知微分方程求响应”，思考顺序如下：
+\begin{enumerate}
+  \item 先判断要不要处理 $0^-$ 到 $0^+$ 跳变；
+  \item 如果是常规全响应题，用经典法；
+  \item 如果题目给的是 $h(t)$ 和输入，优先考虑卷积；
+  \item 如果题目给的是 $g(t)$，先转成 $h(t)$ 再做；
+  \item 如果题目专门要零输入或零状态，直接把另一个条件置零，分别求解。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{第三章 傅里叶分析}
+
+\subsection{本章知识主线}
+第三章的核心问题有四个：
+\begin{enumerate}
+  \item 为什么正弦信号通过 LTI 系统后频率不变，只改幅度和相位；
+  \item 周期信号怎样展开成谐波分量之和；
+  \item 非周期信号怎样表示为连续频率成分的积分；
+  \item 如何在频域中处理卷积、抽样和系统响应。
+\end{enumerate}
+
+\begin{keypoint}
+第三章真正要建立的是一种思想：\textbf{时域波形可以看成由不同频率成分叠加而成。} 傅里叶级数处理离散频谱，傅里叶变换处理连续频谱，两者本质统一。
+\end{keypoint}
+
+\subsection{周期信号的傅里叶级数}
+
+\subsubsection{三角形式}
+设周期信号 $x(t)$ 的周期为 $T_1$，基波角频率为
+\[
+ \omega_1=\frac{2\pi}{T_1}.
+\]
+则满足狄利克雷条件时，$x(t)$ 可展开为
+\[
+ x(t)=a_0+\sum_{n=1}^{\infty}\left[a_n\cos(n\omega_1 t)+b_n\sin(n\omega_1 t)\right].
+\]
+系数为
+\[
+ a_0=\frac{1}{T_1}\int_{t_0}^{t_0+T_1}x(t)\ddt,
+\]
+\[
+ a_n=\frac{2}{T_1}\int_{t_0}^{t_0+T_1}x(t)\cos(n\omega_1 t)\ddt,
+ \qquad
+ b_n=\frac{2}{T_1}\int_{t_0}^{t_0+T_1}x(t)\sin(n\omega_1 t)\ddt.
+\]
+
+\subsubsection{指数形式}
+更常用的写法是
+\[
+ x(t)=\sum_{n=-\infty}^{+\infty}C_n \e^{\jj n\omega_1 t},
+\]
+其中
+\[
+ C_n=\frac{1}{T_1}\int_{t_0}^{t_0+T_1}x(t)\e^{-\jj n\omega_1 t}\ddt.
+\]
+
+三角形式与指数形式的联系为
+\[
+ C_0=a_0,
+\qquad
+ C_n=\frac{1}{2}(a_n-\jj b_n),\ n>0,
+\qquad
+ C_{-n}=\frac{1}{2}(a_n+\jj b_n).
+\]
+
+\subsubsection{收敛结论}
+若满足狄利克雷条件，则：
+\begin{itemize}
+  \item 在连续点处，傅里叶级数收敛到原函数值；
+  \item 在第一类间断点处，收敛到左右极限均值
+  \[
+  x(t_0)=\frac{x(t_0^-)+x(t_0^+)}{2}.
+  \]
+\end{itemize}
+
+\subsection{利用对称性简化傅里叶级数}
+对称性是做傅里叶级数题最重要的快捷键。
+\begin{itemize}
+  \item 若 $x(t)$ 为偶函数，则 $b_n=0$，只含余弦项；
+  \item 若 $x(t)$ 为奇函数，则 $a_0=0,a_n=0$，只含正弦项；
+  \item 若有半波对称 $x(t+T_1/2)=-x(t)$，则只含奇次谐波；
+  \item 若关于某个平移后的中心对称，也常能大幅简化计算。
+\end{itemize}
+
+\begin{methodbox}{傅里叶级数题的解题顺序}
+\begin{enumerate}
+  \item 先看图像和解析式，优先找对称性；
+  \item 再定周期 $T_1$ 与基频 $\omega_1$；
+  \item 确定使用三角形式还是指数形式；
+  \item 只对非零系数做积分，避免无效计算；
+  \item 最后画频谱时注意离散谱线只出现在 $n\omega_1$ 处。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{典型周期信号的频谱认识}
+周期矩形脉冲、周期方波、锯齿波等都是课件里的重点例子。做这类题时要特别理解下面几条：
+\begin{itemize}
+  \item 周期信号的频谱是\textbf{离散谱}；
+  \item 频率成分只出现在基频的整数倍处；
+  \item 波形越尖锐，高频分量通常越丰富；
+  \item 脉冲越窄，频谱主瓣越宽，体现时宽与频宽的反比关系。
+\end{itemize}
+
+\subsection{傅里叶变换}
+
+\subsubsection{定义}
+非周期信号 $x(t)$ 的傅里叶变换定义为
+\[
+ X(\omega)=\int_{-\infty}^{+\infty}x(t)\e^{-\jj \omega t}\ddt.
+\]
+傅里叶逆变换为
+\[
+ x(t)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}X(\omega)\e^{\jj \omega t}\,\mathrm{d}\omega.
+\]
+
+\subsubsection{从傅里叶级数到傅里叶变换}
+当周期信号的周期趋于无穷大时，离散谱线间隔趋于零，傅里叶级数就过渡到傅里叶变换：
+\begin{center}
+周期信号 $\longrightarrow$ 非周期信号，离散频谱 $\longrightarrow$ 连续频谱。
+\end{center}
+
+\subsubsection{物理意义}
+$X(\omega)$ 描述了信号在不同角频率 $\omega$ 上包含多少成分以及相位如何分布。换句话说：
+\begin{itemize}
+  \item $|X(\omega)|$ 反映频率成分强弱；
+  \item $\arg X(\omega)$ 反映各频率分量的相位信息。
+\end{itemize}
+
+\subsection{典型非周期信号的傅里叶变换}
+下面这些变换对必须熟：
+\begin{longtable}{p{0.34\textwidth}p{0.46\textwidth}}
+\toprule
+时域信号 & 傅里叶变换 \\
+\midrule
+$\delta(t)$ & $1$ \\
+$1$ & $2\pi\delta(\omega)$ \\
+$\e^{-at}u(t),\ a>0$ & $\dfrac{1}{a+\jj\omega}$ \\
+$\rect\!\left(\dfrac{t}{T}\right)$ & $T\,\Sa\!\left(\dfrac{\omega T}{2}\right)$ \\
+$\cos \omega_0 t$ & $\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]$ \\
+$\sin \omega_0 t$ & $\dfrac{\pi}{\jj}[\delta(\omega-\omega_0)-\delta(\omega+\omega_0)]$ \\
+$u(t)$ & $\pi\delta(\omega)+\dfrac{1}{\jj\omega}$（广义意义） \\
+\bottomrule
+\end{longtable}
+
+其中
+\[
+ \Sa(x)=\frac{\sin x}{x}.
+\]
+
+\begin{warningbox}
+要特别注意变换定义中的常数因子。本笔记采用的约定是：正变换没有 $\frac{1}{2\pi}$，逆变换前面带 $\frac{1}{2\pi}$。做题时前后必须统一，否则结果会差一个 $2\pi$。
+\end{warningbox}
+
+\subsection{冲激函数、阶跃函数与周期信号的傅里叶变换}
+\subsubsection{冲激与常数}
+\[
+ \delta(t) \xleftrightarrow[]{\FT} 1,
+ \qquad
+ 1 \xleftrightarrow[]{\FT} 2\pi\delta(\omega).
+\]
+这对变换非常重要，它本质上说明：
+\begin{itemize}
+  \item 时间上越集中，频域上越分散；
+  \item 时间上越平坦，频域上越集中。
+\end{itemize}
+
+\subsubsection{周期信号的傅里叶变换}
+若
+\[
+ x(t)=\sum_{n=-\infty}^{+\infty}C_n \e^{\jj n\omega_1 t},
+\]
+则其傅里叶变换为
+\[
+ X(\omega)=2\pi\sum_{n=-\infty}^{+\infty}C_n\delta(\omega-n\omega_1).
+\]
+这说明周期信号虽然不绝对可积，但在允许冲激函数存在的广义意义下，其傅里叶变换依然存在，而且仍然是离散冲激谱线。
+
+\subsection{傅里叶变换的基本性质}
+设 $x(t)\xleftrightarrow[]{\FT} X(\omega)$，则：
+\begin{longtable}{p{0.32\textwidth}p{0.46\textwidth}}
+\toprule
+时域运算 & 频域结果 \\
+\midrule
+$a x_1(t)+b x_2(t)$ & $aX_1(\omega)+bX_2(\omega)$ \\
+$x(t-t_0)$ & $\e^{-\jj\omega t_0}X(\omega)$ \\
+$\e^{\jj \omega_0 t}x(t)$ & $X(\omega-\omega_0)$ \\
+$x(at)$ & $\dfrac{1}{|a|}X\!\left(\dfrac{\omega}{a}\right)$ \\
+$\dfrac{\mathrm{d}x(t)}{\mathrm{d}t}$ & $\jj\omega X(\omega)$ \\
+$t x(t)$ & $\jj \dfrac{\mathrm{d}X(\omega)}{\mathrm{d}\omega}$ \\
+$x^*(t)$ & $X^*(-\omega)$ \\
+\bottomrule
+\end{longtable}
+
+\subsection{卷积定理}
+若
+\[
+ y(t)=x(t)*h(t),
+\]
+则在频域中有
+\[
+ Y(\omega)=X(\omega)H(\omega).
+\]
+反过来，时域相乘对应频域卷积：
+\[
+ x(t)h(t) \xleftrightarrow[]{\FT} \frac{1}{2\pi}X(\omega)*H(\omega).
+\]
+
+\begin{keypoint}
+卷积定理是频域分析最重要的意义所在：\textbf{时域复杂卷积在频域里变成简单乘法。}
+这也是频域法比纯时域法更高效的根本原因。
+\end{keypoint}
+
+\subsection{抽样信号与抽样定理}
+
+\subsubsection{理想抽样}
+理想抽样脉冲序列写为
+\[
+ p(t)=\sum_{k=-\infty}^{+\infty}\delta(t-kT_s),
+\]
+其傅里叶变换为
+\[
+ P(\omega)=\frac{2\pi}{T_s}\sum_{k=-\infty}^{+\infty}\delta(\omega-k\omega_s),
+ \qquad \omega_s=\frac{2\pi}{T_s}.
+\]
+若抽样信号为
+\[
+ x_s(t)=x(t)p(t),
+\]
+则频域中
+\[
+ X_s(\omega)=\frac{1}{T_s}\sum_{k=-\infty}^{+\infty}X(\omega-k\omega_s).
+\]
+也就是说，抽样会导致原频谱以 $\omega_s$ 为周期进行复制。
+
+\subsubsection{抽样定理}
+若原信号最高角频率为 $\omega_m$，为了无失真恢复，必须满足
+\[
+ \omega_s \ge 2\omega_m
+\]
+或用普通频率写成
+\[
+ f_s \ge 2 f_m.
+\]
+这个结论就是香农抽样定理。
+
+\subsubsection{混叠}
+如果采样频率不够高，频谱复制后相互重叠，就会发生\textbf{混叠}，此时原信号无法无失真恢复。
+
+\begin{methodbox}{抽样题统一思考路径}
+\begin{enumerate}
+  \item 先判断原信号是否带限，找出最高频率；
+  \item 再写采样角频率 $\omega_s$ 或采样频率 $f_s$；
+  \item 判断频谱平移复制后是否重叠；
+  \item 若要求最小采样频率，直接套 $f_s\ge 2f_m$；
+  \item 若要求恢复滤波器，画出原频谱和复制谱后再确定低通带宽。
+\end{enumerate}
+\end{methodbox}
+
+\begin{summarybox}{第三章高频结论速记}
+\begin{enumerate}
+  \item 周期信号用傅里叶级数，非周期信号用傅里叶变换；
+  \item 傅里叶级数处理离散谱，傅里叶变换处理连续谱；
+  \item 对称性是简化级数系数的第一利器；
+  \item 时移对应频域线性相移，调制对应频移；
+  \item 时域卷积对应频域乘法；
+  \item 采样会导致频谱周期复制，采样不足会混叠。
+\end{enumerate}
+\end{summarybox}
+
+\begin{methodbox}{第三章做题总模板}
+\begin{enumerate}
+  \item 如果题目是周期信号，优先想傅里叶级数；
+  \item 如果题目是非周期信号，优先想傅里叶变换及其性质；
+  \item 如果直接积分很麻烦，优先找对称性、时移、微分、卷积等性质；
+  \item 如果题目涉及系统输出，立刻写 $Y(\omega)=H(\omega)X(\omega)$；
+  \item 如果题目涉及抽样，先画频谱复制图再分析。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{第四章 拉普拉斯变换}
+
+\subsection{为什么要学拉普拉斯变换}
+课件强调得很明确：傅里叶变换虽然适合做频谱分析，但在系统分析方面有局限，例如：
+\begin{itemize}
+  \item 某些信号不满足傅里叶变换存在条件；
+  \item 傅里叶法主要对应零状态分析，不便直接处理零输入响应；
+  \item 解微分方程时仍然不如拉普拉斯法直接。
+\end{itemize}
+为了解决这些问题，在傅里叶变换的基础上引入衰减因子 $\e^{-\sigma t}$，得到拉普拉斯变换。
+
+\begin{keypoint}
+拉普拉斯变换的本质可以理解为：\textbf{先给信号乘一个指数衰减，使它更容易收敛；再做傅里叶分析。}
+因此它既继承了频域分析思想，又更适合系统求解。
+\end{keypoint}
+
+\subsection{单边拉普拉斯变换与收敛域}
+单边拉普拉斯变换定义为
+\[
+ F(s)=\LT\{f(t)\}=\int_{0^-}^{+\infty}f(t)\e^{-st}\,\mathrm{d}t,
+ \qquad s=\sigma+\jj\omega.
+\]
+
+这里 $0^-$ 的意义是：方便把 $t=0$ 处的冲激函数也纳入积分范围，从而正确处理初始条件和奇异信号。
+
+使积分收敛的 $s$ 的集合称为\textbf{收敛域}（ROC）。要点如下：
+\begin{itemize}
+  \item ROC 主要与 $\Re(s)=\sigma$ 有关；
+  \item 完整的拉普拉斯变换应包含“象函数 + 收敛域”；
+  \item 本课程中很多单边拉氏变换题默认不单独强调 ROC，但理解 ROC 依然重要。
+\end{itemize}
+
+\subsection{拉普拉斯变换与傅里叶变换的关系}
+若令 $s=\sigma+\jj\omega$，则
+\[
+ F(s)=\int_{0^-}^{+\infty}f(t)\e^{-\sigma t}\e^{-\jj\omega t}\,\mathrm{d}t.
+\]
+这说明：单边拉普拉斯变换可以看成对 $f(t)\e^{-\sigma t}$ 做傅里叶变换。
+若收敛域包含虚轴，即 $s=\jj\omega$ 处成立，则可得到傅里叶变换。
+
+\subsection{常用函数的拉普拉斯变换}
+下面这些必须熟记：
+\begin{longtable}{p{0.34\textwidth}p{0.42\textwidth}}
+\toprule
+原函数 $f(t)$ & 拉普拉斯变换 $F(s)$ \\
+\midrule
+$\delta(t)$ & $1$ \\
+$u(t)$ & $\dfrac{1}{s}$ \\
+$t^n u(t)$ & $\dfrac{n!}{s^{n+1}}$ \\
+$\e^{-at}u(t)$ & $\dfrac{1}{s+a}$ \\
+$\sin \omega_0 t\,u(t)$ & $\dfrac{\omega_0}{s^2+\omega_0^2}$ \\
+$\cos \omega_0 t\,u(t)$ & $\dfrac{s}{s^2+\omega_0^2}$ \\
+$\e^{-at}\sin \omega_0 t\,u(t)$ & $\dfrac{\omega_0}{(s+a)^2+\omega_0^2}$ \\
+$\e^{-at}\cos \omega_0 t\,u(t)$ & $\dfrac{s+a}{(s+a)^2+\omega_0^2}$ \\
+\bottomrule
+\end{longtable}
+
+\subsection{拉普拉斯变换的基本性质}
+设 $f(t)\xleftrightarrow[]{\LT}F(s)$，则：
+\begin{longtable}{p{0.32\textwidth}p{0.46\textwidth}}
+\toprule
+时域运算 & $s$ 域结果 \\
+\midrule
+$a f_1(t)+b f_2(t)$ & $aF_1(s)+bF_2(s)$ \\
+$\e^{-at}f(t)$ & $F(s+a)$ \\
+$f(t-t_0)u(t-t_0)$ & $\e^{-s t_0}F(s)$ \\
+$f'(t)$ & $sF(s)-f(0^-)$ \\
+$f''(t)$ & $s^2F(s)-s f(0^-)-f'(0^-)$ \\
+$\int_0^t f(\tau)\,\mathrm{d}\tau$ & $\dfrac{F(s)}{s}$ \\
+$t f(t)$ & $-\dfrac{\mathrm{d}F(s)}{\mathrm{d}s}$ \\
+$f_1(t)*f_2(t)$ & $F_1(s)F_2(s)$ \\
+\bottomrule
+\end{longtable}
+
+其中微分性质最重要，因为它把微分方程直接变成代数方程。
+
+\subsection{初值定理与终值定理}
+若条件满足，则
+\[
+ f(0^+)=\lim_{s\to\infty}sF(s),
+\qquad
+ f(\infty)=\lim_{s\to 0}sF(s).
+\]
+
+使用终值定理时必须特别小心：要求 $sF(s)$ 的极点都在左半平面，至多允许原点处有一个一阶极点。若系统本身不稳定，盲目套终值定理就会出错。
+
+\begin{warningbox}
+初值定理一般比终值定理安全；终值定理使用前一定先看极点位置，不能见题就套。
+\end{warningbox}
+
+\subsection{拉普拉斯反变换}
+拉普拉斯反变换写为
+\[
+ f(t)=\ILT\{F(s)\}.
+\]
+实际做题时最常用的方法有三种：
+\begin{enumerate}
+  \item \textbf{查表法}：最基础也最快；
+  \item \textbf{部分分式展开法}：考试最常用；
+  \item \textbf{利用性质法}：当直接分解不方便时非常高效。
+\end{enumerate}
+
+\subsubsection{部分分式展开法}
+如果
+\[
+ F(s)=\frac{N(s)}{(s-p_1)(s-p_2)\cdots},
+\]
+先做真分式化，再按极点结构拆分：
+\begin{itemize}
+  \item 单极点：$\dfrac{A}{s-p}$；
+  \item 重极点：$\dfrac{A_1}{s-p}+\dfrac{A_2}{(s-p)^2}+\cdots$；
+  \item 二次不可约因子：$\dfrac{As+B}{s^2+as+b}$。
+\end{itemize}
+
+\begin{methodbox}{反变换题的统一套路}
+\begin{enumerate}
+  \item 先看能不能直接查表；
+  \item 不能查表就先化成真分式；
+  \item 再按极点结构做部分分式展开；
+  \item 对每一项分别查表反变换；
+  \item 若有时移、频移、微分结构，优先用性质减少计算量。
+\end{enumerate}
+\end{methodbox}
+
+\subsection{用拉普拉斯变换求解线性系统}
+这一部分是第四章最重要的应用。设系统由微分方程描述，例如
+\[
+ a_n y^{(n)}(t)+\cdots+a_1 y'(t)+a_0 y(t)=b_m x^{(m)}(t)+\cdots+b_0 x(t).
+\]
+对两边取单边拉普拉斯变换后，利用微分性质把导数项全部变成 $s$ 的代数式，同时把初始条件直接带进去。于是复杂微分方程变成代数方程。
+
+\subsubsection{传递函数}
+在零初始条件下定义系统传递函数为
+\[
+ H(s)=\frac{Y(s)}{X(s)}.
+\]
+一旦知道 $H(s)$，则：
+\begin{itemize}
+  \item 冲激响应：$h(t)=\ILT\{H(s)\}$；
+  \item 阶跃响应：$g(t)=\ILT\left\{\dfrac{H(s)}{s}\right\}$；
+  \item 对任意输入的零状态响应：$Y_{zs}(s)=H(s)X(s)$。
+\end{itemize}
+
+\subsubsection{拉普拉斯法求系统响应的步骤}
+\begin{enumerate}
+  \item 写出系统微分方程和初始条件；
+  \item 对方程两边取单边拉普拉斯变换；
+  \item 代入初始条件，化成关于 $Y(s)$ 的代数式；
+  \item 解出 $Y(s)$；
+  \item 对 $Y(s)$ 做反变换得到 $y(t)$。
+\end{enumerate}
+
+\begin{keypoint}
+拉普拉斯法最大的优势是：\textbf{它可以同时处理输入激励和初始条件，因此能直接得到全响应。}
+这正是它比单纯傅里叶法更适合系统分析的原因。
+\end{keypoint}
+
+\subsection{极点、稳定性与系统性质的直观理解}
+虽然课件重点放在求解上，但考试和理解里经常会用到极点概念：
+\begin{itemize}
+  \item 极点决定系统自然响应形式；
+  \item 极点实部越小，衰减越快；
+  \item 若存在右半平面极点，则系统自然响应会增长，通常不稳定；
+  \item 因果稳定的有理系统，其极点应位于左半平面。
+\end{itemize}
+
+\begin{summarybox}{第四章高频结论速记}
+\begin{enumerate}
+  \item 拉普拉斯变换是在傅里叶基础上的推广；
+  \item 单边拉氏变换最适合处理含初始条件的系统问题；
+  \item 微分在 $s$ 域里变成乘 $s$，积分变成除 $s$；
+  \item 反变换最常用的方法是部分分式展开；
+  \item 传递函数只对应零初始条件下的输入输出比；
+  \item 用拉氏变换求系统响应，本质是“微分方程代数化”。
+\end{enumerate}
+\end{summarybox}
+
+\begin{methodbox}{第四章做题总模板}
+\begin{enumerate}
+  \item 如果题目给了微分方程和初始条件，优先用单边拉氏变换；
+  \item 如果题目给了 $H(s)$ 和输入，先写 $Y(s)=H(s)X(s)$；
+  \item 如果要求冲激响应或阶跃响应，分别求 $\ILT\{H(s)\}$ 和 $\ILT\{H(s)/s\}$；
+  \item 如果要求终值，先检查极点再用终值定理；
+  \item 如果反变换复杂，优先尝试部分分式展开和性质法。
+\end{enumerate}
+\end{methodbox}
+
+\newpage
+\section{全课程总复习与考试建议}
+
+\subsection{四章之间的关系}
+这门课不是四章孤立内容，而是一条非常清晰的分析链：
+\begin{enumerate}
+  \item 第1章建立对象：什么是信号，什么是系统，什么是 LTI；
+  \item 第2章在时域中分析 LTI 系统；
+  \item 第3章把信号分解到频域，用频域处理系统；
+  \item 第4章进一步推广到复频域，同时把初始条件纳入分析。
+\end{enumerate}
+
+\subsection{最常见题型与首选方法}
+\begin{longtable}{p{0.28\textwidth}p{0.48\textwidth}}
+\toprule
+题目类型 & 首选思路 \\
+\midrule
+信号分类、波形变换 & 第一章定义法 + 图像法 \\
+奇异信号运算 & 用阶跃、冲激性质，不要硬代 \\
+微分方程求响应 & 第二章经典法或第四章拉氏法 \\
+零状态响应、已知 $h(t)$ & 卷积法 \\
+周期信号频谱 & 傅里叶级数 \\
+非周期信号频谱 & 傅里叶变换或性质法 \\
+系统频域输出 & $Y=HX$ \\
+抽样与恢复 & 画频谱复制图，判断是否混叠 \\
+求全响应且含初始条件 & 单边拉普拉斯变换 \\
+\bottomrule
+\end{longtable}
+
+\subsection{复习建议}
+\begin{enumerate}
+  \item 第一遍先建立框架，不要一上来死抠公式；
+  \item 第二遍按题型复习，把“这类题该用什么方法”固定下来；
+  \item 第三遍重点练卷积、傅里叶性质、拉普拉斯反变换这三类高频题；
+  \item 每做完一道题，都问自己：\textbf{这题为什么选这个方法，而不是别的方法？}
+\end{enumerate}
+
+\begin{keypoint}
+真正拉开分数差距的，不是会不会背公式，而是\textbf{看到题目后能不能迅速判断最省力的解题路线}。这也是我在整份笔记里反复强调“解题模板”和“思考路径”的原因。
+\end{keypoint}
+
+\begin{summarybox}{最后的速记结论}
+\begin{enumerate}
+  \item LTI 系统：时域靠卷积，频域靠乘法，复频域靠代数化；
+  \item 周期信号看傅里叶级数，非周期信号看傅里叶变换；
+  \item 有初始条件、要求全响应时，优先想到拉普拉斯变换；
+  \item 所有复杂题目，归根到底都在考：分解、变换、叠加、响应。
+\end{enumerate}
+\end{summarybox}
+
+\end{document}
+

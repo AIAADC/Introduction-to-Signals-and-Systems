@@ -1,0 +1,943 @@
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{physics}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{multicol}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\lhead{信号与系统 Chapter 3}
+\rhead{傅里叶分析课堂笔记}
+\cfoot{\thepage}
+
+\titleformat{\section}{\Large\bfseries\color{blue!50!black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!40!black}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{blue!35!black}}{\thesubsubsection}{0.8em}{}
+
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2.2em}
+
+\newtcolorbox{keypoint}{
+  colback=red!3,
+  colframe=red!55!black,
+  title=重点,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{remarkbox}{
+  colback=yellow!5,
+  colframe=orange!65!black,
+  title=课堂强调,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{warningbox}{
+  colback=blue!3,
+  colframe=blue!55!black,
+  title=易错提醒,
+  fonttitle=\bfseries
+}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{j}}
+\newcommand{\FT}{\mathcal{F}}
+\newcommand{\IFT}{\mathcal{F}^{-1}}
+\newcommand{\Sa}{\mathrm{Sa}}
+\newcommand{\rect}{\mathrm{rect}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries 第三章 傅里叶分析课堂笔记}\\[0.5em]
+{\large 华中科技大学《信号与系统》课程}\\[0.4em]
+{\normalsize 根据课堂录音 \texttt{傅里叶相关内容讨论.wav} 与课件 \texttt{第3章2026.pdf} 整理}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{本章总览}
+
+\subsection{核心问题}
+本章围绕以下四个核心问题展开：
+\begin{enumerate}
+  \item 为什么正弦/余弦信号通过 LTI 系统后，只改变幅度和相位，而不会改变频率？
+  \item 周期信号如何展开成谐波正弦信号之和？
+  \item 非周期信号如何用连续频率的复指数叠加表示？
+  \item 如何利用频域方法处理卷积、抽样、周期延拓与系统响应？
+\end{enumerate}
+
+\subsection{知识主线}
+\begin{enumerate}
+  \item \textbf{周期信号} $\rightarrow$ \textbf{傅里叶级数}
+  \item \textbf{非周期信号} $\rightarrow$ \textbf{傅里叶变换}
+  \item \textbf{广义函数}（冲激、阶跃、周期信号）$\rightarrow$ \textbf{广义傅里叶变换}
+  \item \textbf{系统分析} $\rightarrow$ \textbf{频域乘法、卷积定理、抽样定理}
+\end{enumerate}
+
+\begin{keypoint}
+本章必须真正建立的不是“背公式”，而是“\textbf{时域波形 = 各频率成分的叠加}”这一频域分解思想。傅里叶级数处理离散谐波谱，傅里叶变换处理连续频谱，两者本质统一。
+\end{keypoint}
+
+\section{引言：从时域分解到频域分解}
+
+\subsection{冲激分解与 LTI 系统响应}
+任何信号都可以写成冲激信号的加权叠加：
+\[
+f(t)=\int_{-\infty}^{+\infty}f(\tau)\delta(t-\tau)\dd{\tau}.
+\]
+
+若系统是线性时不变系统，冲激响应为 $h(t)$，则输出为
+\[
+y(t)=\int_{-\infty}^{+\infty}f(\tau)h(t-\tau)\dd{\tau}=f(t)*h(t).
+\]
+
+\subsection{频域分解思想}
+除了用冲激在时域分解信号，还可以尝试用正弦/余弦或复指数在频域分解信号：
+\[
+f(t)\sim \sum_n A_n\cos(\omega_n t+\varphi_n),\qquad
+f(t)\sim \sum_n C_n\e^{\ii \omega_n t}.
+\]
+
+这类分解之所以重要，是因为：
+\begin{itemize}
+  \item 正弦信号是 LTI 系统的特征函数；
+  \item 每个频率分量通过系统时只会被乘以频率响应 $H(\ii\omega)$；
+  \item 所以复杂输入的响应可以分频率处理后再叠加。
+\end{itemize}
+
+\subsection{向量空间类比}
+课件中强调了“\textbf{信号空间与向量空间的类比}”：
+\begin{itemize}
+  \item 向量空间中，可用一组正交基展开任意向量；
+  \item 信号空间中，也可以用一组正交函数展开信号；
+  \item 展开系数由“投影”得到，本质就是内积。
+\end{itemize}
+
+周期信号上常用内积定义为
+\[
+\langle f,g\rangle = \frac{1}{T_1}\int_{t_0}^{t_0+T_1}f(t)\overline{g(t)}\dd{t}.
+\]
+
+\begin{remarkbox}
+录音里老师反复强调：\textbf{傅里叶系数不是硬记出来的，而是“基函数投影 + 正交性”自然算出来的。} 这是理解各种系数公式最根本的方法。
+\end{remarkbox}
+
+\section{周期信号的傅里叶级数分析}
+
+\subsection{三角函数形式}
+设周期信号 $f(t)$ 的周期为 $T_1$，基波角频率
+\[
+\omega_1=\frac{2\pi}{T_1}.
+\]
+若满足狄利克雷条件，则可展开为
+\[
+f(t)=a_0+\sum_{n=1}^{\infty}\left[a_n\cos(n\omega_1 t)+b_n\sin(n\omega_1 t)\right].
+\]
+
+对应系数为
+\[
+a_0=\frac{1}{T_1}\int_{t_0}^{t_0+T_1}f(t)\dd{t},
+\]
+\[
+a_n=\frac{2}{T_1}\int_{t_0}^{t_0+T_1}f(t)\cos(n\omega_1 t)\dd{t},
+\qquad
+b_n=\frac{2}{T_1}\int_{t_0}^{t_0+T_1}f(t)\sin(n\omega_1 t)\dd{t}.
+\]
+
+\subsection{狄利克雷条件}
+课件给出的狄利克雷条件可概括为：
+\begin{enumerate}
+  \item 在一个周期内，间断点个数有限；
+  \item 在一个周期内，极大值和极小值个数有限；
+  \item 在一个周期内绝对可积。
+\end{enumerate}
+
+\begin{remarkbox}
+老师在录音中强调：这些条件的本质，是排除“在有限时间内无限震荡、无限间断”的异常信号。现实物理系统中的大多数周期信号都满足这些条件。
+\end{remarkbox}
+
+\subsection{收敛结论}
+\begin{itemize}
+  \item 在连续点处，傅里叶级数收敛到原函数值；
+  \item 在第一类间断点处，收敛到左右极限的平均值：
+  \[
+  f(t_0)=\frac{f(t_0^-)+f(t_0^+)}{2}.
+  \]
+\end{itemize}
+
+\subsection{幅相形式}
+也可写为
+\[
+f(t)=a_0+\sum_{n=1}^{\infty}A_n\cos(n\omega_1 t+\varphi_n),
+\]
+其中
+\[
+A_n=\sqrt{a_n^2+b_n^2},\qquad
+\varphi_n=\operatorname{atan2}(-b_n,a_n).
+\]
+并满足
+\[
+a_n=A_n\cos\varphi_n,\qquad b_n=-A_n\sin\varphi_n.
+\]
+
+\subsection{指数形式}
+利用欧拉公式
+\[
+\cos\theta=\frac{\e^{\ii\theta}+\e^{-\ii\theta}}{2},\qquad
+\sin\theta=\frac{\e^{\ii\theta}-\e^{-\ii\theta}}{2\ii},
+\]
+可将傅里叶级数写为
+\[
+f(t)=\sum_{n=-\infty}^{+\infty}F(n\omega_1)\e^{\ii n\omega_1 t}.
+\]
+
+其中系数为
+\[
+F(n\omega_1)=\frac{1}{T_1}\int_{t_0}^{t_0+T_1}f(t)\e^{-\ii n\omega_1 t}\dd{t}.
+\]
+
+三角形式与指数形式的关系：
+\[
+F(0)=a_0,
+\]
+\[
+F(n\omega_1)=\frac{1}{2}(a_n-\ii b_n),\quad n>0,
+\]
+\[
+F(-n\omega_1)=\frac{1}{2}(a_n+\ii b_n),\quad n>0.
+\]
+
+\begin{keypoint}
+对于实信号，指数形式的傅里叶级数系数满足共轭对称：
+\[
+F(-n\omega_1)=F^*(n\omega_1).
+\]
+这就是频谱中“正负频率成对出现”的根源。
+\end{keypoint}
+
+\subsection{频谱图的理解}
+\begin{itemize}
+  \item 周期信号的频谱是\textbf{离散谱线}；
+  \item 频率只出现在整数倍基频处：$\omega=n\omega_1$；
+  \item 频谱由幅度谱和相位谱组成；
+  \item 对实信号，负频率的出现是数学表达需要，本身不表示额外的物理振荡器。
+\end{itemize}
+
+\begin{remarkbox}
+课件特别提到：\textbf{负频率的出现完全是数学运算结果。} 在真实物理图像上，真正重要的是正负频率共同构成实信号。
+\end{remarkbox}
+
+\subsection{利用对称性简化系数}
+若周期信号具有对称性，傅里叶系数可以大幅简化。
+
+\subsubsection{偶函数}
+若 $f(t)$ 为偶函数，则
+\[
+b_n=0,
+\]
+只含余弦项。
+
+\subsubsection{奇函数}
+若 $f(t)$ 为奇函数，则
+\[
+a_0=0,\qquad a_n=0,
+\]
+只含正弦项。
+
+\subsubsection{半波对称（奇谐函数）}
+若
+\[
+f\left(t+\frac{T_1}{2}\right)=-f(t),
+\]
+则只含奇次谐波。
+
+\subsubsection{半周期重叠（偶谐函数）}
+若
+\[
+f\left(t+\frac{T_1}{2}\right)=f(t),
+\]
+则只含偶次谐波和直流分量。
+
+\begin{warningbox}
+判断对称性时，必须先明确\textbf{时间原点}。同一个波形如果时间原点不同，“奇/偶”结论可能改变，但频谱本质不变，只会反映到相位变化上。
+\end{warningbox}
+
+\section{典型周期信号的傅里叶级数}
+
+\subsection{周期矩形脉冲信号}
+课件采用居中矩形脉冲：
+\[
+f(t)=E\left[u\left(t+\frac{\tau}{2}\right)-u\left(t-\frac{\tau}{2}\right)\right],\qquad \text{按周期 } T_1 \text{ 延拓}.
+\]
+
+由于它是偶函数，故
+\[
+b_n=0,\qquad a_0=\frac{E\tau}{T_1}.
+\]
+
+余弦系数为
+\[
+a_n=\frac{2E}{n\pi}\sin\left(\frac{n\pi\tau}{T_1}\right)
+\]
+或写成指数形式系数
+\[
+F(n\omega_1)=\frac{E\tau}{T_1}\Sa\left(\frac{n\omega_1\tau}{2}\right).
+\]
+
+\subsubsection{频谱特点}
+\begin{itemize}
+  \item 离散型；
+  \item 谐波性：只出现在 $n\omega_1$ 处；
+  \item 包络服从 $\Sa$ 函数；
+  \item 主要能量集中在低频，谐波幅值随频率升高而衰减。
+\end{itemize}
+
+\begin{keypoint}
+周期矩形脉冲的频谱是“\textbf{离散谱线 + \(\Sa\) 包络}”。这是理解“窄脉冲 $\leftrightarrow$ 宽频带”的经典例子。
+\end{keypoint}
+
+\subsection{周期锯齿脉冲信号}
+课件中的标准锯齿波为奇函数，因此
+\[
+a_n=0,
+\]
+并可写成
+\[
+f(t)=\frac{E}{\pi}\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin(n\omega_1 t).
+\]
+
+\subsubsection{结论}
+\begin{itemize}
+  \item 仅含正弦分量；
+  \item 谐波幅度按 $1/n$ 衰减；
+  \item 高频成分衰减比三角波慢。
+\end{itemize}
+
+\subsection{周期三角脉冲信号}
+课件指出：该信号为偶函数，且适当平移后具有半波对称，因此只含直流分量与奇次余弦谐波。典型展开为
+\[
+f(t)=\frac{E}{2}+\frac{4E}{\pi^2}\left[\cos(\omega_1 t)+\frac{1}{3^2}\cos(3\omega_1 t)+\frac{1}{5^2}\cos(5\omega_1 t)+\cdots\right].
+\]
+
+\subsubsection{结论}
+\begin{itemize}
+  \item 仅含直流、基波及奇次余弦谐波；
+  \item 谐波幅值按 $1/n^2$ 衰减；
+  \item 相比矩形波和锯齿波，其频谱更集中于低频。
+\end{itemize}
+
+\subsection{周期半波余弦信号}
+课件给出其为偶函数，所以
+\[
+b_n=0.
+\]
+它可以展开成“直流 + 若干余弦谐波”的形式。学习重点不是死记某个系数，而是：
+\begin{itemize}
+  \item 明确其偶对称，因此无正弦项；
+  \item 根据波形分段积分求 $a_0,a_n$；
+  \item 频谱主要集中在低频余弦分量。
+\end{itemize}
+
+\subsection{周期全波余弦信号}
+同样是偶函数，故
+\[
+b_n=0.
+\]
+全波整流后，频谱相较原始余弦波出现：
+\begin{itemize}
+  \item 更强的直流分量；
+  \item 以偶次谐波为主的频谱结构。
+\end{itemize}
+
+\begin{warningbox}
+本节典型周期信号最重要的是“\textbf{波形结构 $\rightarrow$ 对称性判断 $\rightarrow$ 谐波构成 $\rightarrow$ 衰减规律}”这一思路。考题通常不要求你盲记所有系数，而要求会判断、会推。
+\end{warningbox}
+
+\section{从傅里叶级数到傅里叶变换}
+
+\subsection{极限思想}
+设周期信号周期 $T_1\to\infty$，则离散谱线间隔
+\[
+\omega_1=\frac{2\pi}{T_1}\to 0.
+\]
+此时周期信号过渡为非周期信号，离散谱线逐渐变为连续频谱，从而得到傅里叶变换。
+
+\subsection{傅里叶变换与逆变换}
+连续时间傅里叶变换定义为
+\[
+F(\omega)=\int_{-\infty}^{+\infty}f(t)\e^{-\ii\omega t}\dd{t}.
+\]
+
+逆变换为
+\[
+f(t)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}F(\omega)\e^{\ii\omega t}\dd{\omega}.
+\]
+
+\subsection{物理意义}
+\begin{itemize}
+  \item $f(t)$ 描述信号在时间上的变化；
+  \item $F(\omega)$ 描述信号在频率上的分布；
+  \item $|F(\omega)|$ 表示频率成分强弱；
+  \item $\arg F(\omega)$ 表示各频率成分的相位关系。
+\end{itemize}
+
+\begin{keypoint}
+傅里叶变换不是把信号“变没了”，而是把同一信号从\textbf{时域坐标系}换到\textbf{频域坐标系}中描述。
+\end{keypoint}
+
+\subsection{存在条件}
+课件给出充分条件：若 $f(t)$ 在全时域上绝对可积，即
+\[
+\int_{-\infty}^{+\infty}|f(t)|\dd{t}<\infty,
+\]
+则傅里叶变换存在。
+
+但要注意：
+\begin{itemize}
+  \item 绝对可积是\textbf{充分条件}，不是必要条件；
+  \item 直流、阶跃、周期信号虽然不绝对可积，但在广义函数意义下仍可定义傅里叶变换。
+\end{itemize}
+
+\section{典型非周期信号的傅里叶变换}
+
+\subsection{单边指数信号}
+\[
+f(t)=\e^{-at}u(t),\qquad a>0.
+\]
+其傅里叶变换为
+\[
+F(\omega)=\frac{1}{a+\ii\omega}.
+\]
+模与相位分别为
+\[
+|F(\omega)|=\frac{1}{\sqrt{a^2+\omega^2}},
+\qquad
+\varphi(\omega)=-\arctan\left(\frac{\omega}{a}\right).
+\]
+
+\subsection{双边指数信号}
+\[
+f(t)=\e^{-a|t|},\qquad a>0.
+\]
+其傅里叶变换为
+\[
+F(\omega)=\frac{2a}{a^2+\omega^2}.
+\]
+
+这是一个典型的\textbf{实偶函数 $\leftrightarrow$ 实偶频谱}的例子。
+
+\subsection{矩形脉冲信号}
+\[
+f(t)=E\left[u\left(t+\frac{\tau}{2}\right)-u\left(t-\frac{\tau}{2}\right)\right].
+\]
+其傅里叶变换为
+\[
+F(\omega)=E\tau \Sa\left(\frac{\omega\tau}{2}\right).
+\]
+
+\subsubsection{频谱特征}
+\begin{itemize}
+  \item 时域脉冲越窄，频域越宽；
+  \item 时域脉冲越宽，频域越集中；
+  \item 零点位置由 $\omega\tau/2=\pm n\pi$ 决定。
+\end{itemize}
+
+\subsection{高斯脉冲}
+\[
+f(t)=E\e^{-(t/\tau)^2}.
+\]
+其傅里叶变换仍为高斯型：
+\[
+F(\omega)=\sqrt{\pi}\,E\tau\,\e^{-(\omega\tau/2)^2}.
+\]
+
+\begin{keypoint}
+高斯函数是傅里叶变换下“形状不变”的典型信号，这在通信、滤波、统计信号处理中都非常重要。
+\end{keypoint}
+
+\subsection{升余弦脉冲}
+课件给出升余弦脉冲的定义与积分表达。学习重点是：
+\begin{itemize}
+  \item 它是矩形脉冲与余弦平滑过渡的结合；
+  \item 相比矩形脉冲，高频衰减更快，频谱更集中；
+  \item 它体现了“时域边缘越平滑，频域高频越弱”的一般规律。
+\end{itemize}
+
+\subsection{直流信号}
+\[
+f(t)=E.
+\]
+在广义函数意义下：
+\[
+F(\omega)=2\pi E\,\delta(\omega).
+\]
+
+\subsection{符号函数}
+\[
+\operatorname{sgn}(t)=
+\begin{cases}
+-1, & t<0,\\
+0, & t=0,\\
+1, & t>0.
+\end{cases}
+\]
+其傅里叶变换为
+\[
+\operatorname{sgn}(t)\ \xleftrightarrow{\FT}\ \frac{2}{\ii\omega}.
+\]
+
+\section{冲激函数和阶跃函数的傅里叶变换}
+
+\subsection{冲激函数}
+\[
+\delta(t)\xleftrightarrow{\FT}1.
+\]
+
+反过来有
+\[
+1\xleftrightarrow{\FT}2\pi\delta(\omega),
+\qquad
+\delta(\omega)\xleftrightarrow{\IFT}\frac{1}{2\pi}.
+\]
+
+\begin{remarkbox}
+单位冲激的频谱在整个频域上均匀分布，因此常称它是“白色谱”。
+\end{remarkbox}
+
+\subsection{冲激偶与导数}
+课件给出的推论：
+\[
+\delta^{(n)}(t)\xleftrightarrow{\FT}(\ii\omega)^n,
+\qquad
+t^n\xleftrightarrow{\FT}2\pi (\ii)^n \delta^{(n)}(\omega).
+\]
+
+\subsection{阶跃函数}
+利用
+\[
+u(t)=\frac12+\frac12\operatorname{sgn}(t),
+\]
+可得
+\[
+u(t)\xleftrightarrow{\FT}\pi\delta(\omega)+\frac{1}{\ii\omega}.
+\]
+
+\begin{warningbox}
+阶跃函数、直流信号、周期信号都不满足绝对可积条件，因此不能简单用积分定义机械计算，必须借助极限、广义函数或已知变换对推导。
+\end{warningbox}
+
+\section{傅里叶变换的基本性质}
+
+\subsection{对称性（互易性）}
+若
+\[
+f(t)\xleftrightarrow{\FT}F(\omega),
+\]
+则
+\[
+F(t)\xleftrightarrow{\FT}2\pi f(-\omega).
+\]
+
+\subsection{线性}
+若
+\[
+f_i(t)\xleftrightarrow{\FT}F_i(\omega),\quad i=1,\dots,n,
+\]
+则
+\[
+\sum_{i=1}^n a_i f_i(t)\xleftrightarrow{\FT}\sum_{i=1}^n a_iF_i(\omega).
+\]
+
+\subsection{奇偶虚实性}
+\begin{itemize}
+  \item 若 $f(t)$ 为实函数，则
+  \[
+  F(-\omega)=F^*(\omega).
+  \]
+  \item 若 $f(t)$ 为实偶函数，则 $F(\omega)$ 为实偶函数；
+  \item 若 $f(t)$ 为实奇函数，则 $F(\omega)$ 为虚奇函数。
+\end{itemize}
+
+\subsection{尺度变换特性}
+若
+\[
+f(t)\xleftrightarrow{\FT}F(\omega),
+\]
+则
+\[
+f(at)\xleftrightarrow{\FT}\frac{1}{|a|}F\left(\frac{\omega}{a}\right),\qquad a\neq 0.
+\]
+
+\begin{keypoint}
+\[
+\text{时域压缩} \Longleftrightarrow \text{频域扩展},\qquad
+\text{时域扩展} \Longleftrightarrow \text{频域压缩}.
+\]
+\end{keypoint}
+
+\subsection{时移特性}
+\[
+f(t-t_0)\xleftrightarrow{\FT}F(\omega)\e^{-\ii\omega t_0},
+\qquad
+f(t+t_0)\xleftrightarrow{\FT}F(\omega)\e^{\ii\omega t_0}.
+\]
+
+结论：
+\begin{itemize}
+  \item 时移不改变幅度谱；
+  \item 只会使相位谱增加线性相位项。
+\end{itemize}
+
+\begin{remarkbox}
+老师在课上强调：若系统希望“只延时、不失真”，则必须保证系统对每个频率分量只附加\textbf{线性相位} $-\omega t_0$，且幅度响应保持常数。
+\end{remarkbox}
+
+\subsection{频移特性}
+\[
+f(t)\e^{\ii\omega_0 t}\xleftrightarrow{\FT}F(\omega-\omega_0),
+\qquad
+f(t)\e^{-\ii\omega_0 t}\xleftrightarrow{\FT}F(\omega+\omega_0).
+\]
+
+由此可得调制公式：
+\[
+f(t)\cos\omega_0 t \xleftrightarrow{\FT}
+\frac12\left[F(\omega-\omega_0)+F(\omega+\omega_0)\right],
+\]
+\[
+f(t)\sin\omega_0 t \xleftrightarrow{\FT}
+\frac{1}{2\ii}\left[F(\omega-\omega_0)-F(\omega+\omega_0)\right].
+\]
+
+\subsection{微分特性}
+\[
+f'(t)\xleftrightarrow{\FT}\ii\omega F(\omega),
+\qquad
+f^{(n)}(t)\xleftrightarrow{\FT}(\ii\omega)^nF(\omega).
+\]
+
+频域求导对应时域乘以 $-jt$：
+\[
+(-\ii t)f(t)\xleftrightarrow{\FT}\dv{F(\omega)}{\omega},
+\]
+更一般地
+\[
+(-\ii t)^n f(t)\xleftrightarrow{\FT}\dv[n]{F(\omega)}{\omega}.
+\]
+
+\subsection{积分特性}
+\[
+\int_{-\infty}^{t}f(\tau)\dd{\tau}
+\xleftrightarrow{\FT}
+\frac{F(\omega)}{\ii\omega}+\pi F(0)\delta(\omega).
+\]
+
+反过来
+\[
+\int_{-\infty}^{\omega}F(\nu)\dd{\nu}
+\xleftrightarrow{\IFT}
+-\ii t f(t)+\pi f(0)\delta(t).
+\]
+
+\begin{warningbox}
+课件中专门提醒了“微分特性的使用条件”。当信号存在跳变、冲激或广义函数成分时，不能把普通函数的导数和广义导数混为一谈，否则容易漏掉冲激项。
+\end{warningbox}
+
+\subsection{面积关系}
+\[
+F(0)=\int_{-\infty}^{+\infty}f(t)\dd{t},
+\qquad
+f(0)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}F(\omega)\dd{\omega}.
+\]
+
+\section{卷积特性（卷积定理）}
+
+\subsection{时域卷积定理}
+若
+\[
+f_1(t)\xleftrightarrow{\FT}F_1(\omega),\qquad
+f_2(t)\xleftrightarrow{\FT}F_2(\omega),
+\]
+则
+\[
+f_1(t)*f_2(t)\xleftrightarrow{\FT}F_1(\omega)F_2(\omega).
+\]
+
+\subsection{频域卷积定理}
+\[
+f_1(t)f_2(t)\xleftrightarrow{\FT}\frac{1}{2\pi}\left[F_1(\omega)*F_2(\omega)\right].
+\]
+
+\subsection{系统分析意义}
+若系统输入为 $e(t)$，冲激响应为 $h(t)$，输出为 $r(t)$，则
+\[
+r(t)=e(t)*h(t),
+\]
+频域中对应为
+\[
+R(\omega)=E(\omega)H(\omega).
+\]
+
+\begin{keypoint}
+卷积定理是信号与系统课程最核心的桥梁之一：\textbf{时域卷积难算，频域乘法往往更容易。}
+\end{keypoint}
+
+\section{周期信号的傅里叶变换}
+
+\subsection{一般周期信号}
+若周期信号的傅里叶级数为
+\[
+f(t)=\sum_{n=-\infty}^{+\infty}F(n\omega_1)\e^{\ii n\omega_1 t},
+\]
+则其傅里叶变换为
+\[
+F_p(\omega)=2\pi\sum_{n=-\infty}^{+\infty}F(n\omega_1)\delta(\omega-n\omega_1).
+\]
+
+\subsection{结论解释}
+\begin{itemize}
+  \item 周期信号在频域中不是普通连续函数；
+  \item 它由一串冲激组成；
+  \item 每个冲激位置对应一个谐波频率；
+  \item 每个冲激的强度等于傅里叶级数系数乘以 $2\pi$。
+\end{itemize}
+
+\subsection{周期单位冲激序列}
+设
+\[
+\delta_T(t)=\sum_{n=-\infty}^{+\infty}\delta(t-nT).
+\]
+其傅里叶变换为
+\[
+\delta_T(t)\xleftrightarrow{\FT}\frac{2\pi}{T}\sum_{k=-\infty}^{+\infty}\delta(\omega-k\omega_s),
+\qquad
+\omega_s=\frac{2\pi}{T}.
+\]
+
+\begin{keypoint}
+“\textbf{时域冲激串 $\leftrightarrow$ 频域冲激串}”是抽样理论的基础。
+\end{keypoint}
+
+\section{抽样信号的傅里叶变换}
+
+\subsection{抽样的基本思想}
+连续信号经过抽样后，得到离散时间取值的抽样信号。课件将抽样分为：
+\begin{enumerate}
+  \item 矩形脉冲抽样；
+  \item 理想抽样（冲激串抽样）；
+  \item 频域抽样。
+\end{enumerate}
+
+\subsection{理想抽样}
+令抽样信号为
+\[
+s(t)=\delta_{T_s}(t)=\sum_{n=-\infty}^{+\infty}\delta(t-nT_s),
+\qquad
+\omega_s=\frac{2\pi}{T_s}.
+\]
+
+理想抽样结果
+\[
+f_s(t)=f(t)s(t).
+\]
+
+根据频域卷积定理，
+\[
+F_s(\omega)=\frac{1}{T_s}\sum_{k=-\infty}^{+\infty}F(\omega-k\omega_s).
+\]
+
+\subsection{频域解释}
+理想抽样在频域中的含义是：
+\begin{itemize}
+  \item 原频谱 $F(\omega)$ 以间隔 $\omega_s$ 周期复制；
+  \item 每个副本幅度缩放为原来的 $1/T_s$；
+  \item 若副本之间重叠，就发生混叠。
+\end{itemize}
+
+\begin{keypoint}
+抽样的本质不是“截断”，而是“\textbf{频谱周期复制}”。
+\end{keypoint}
+
+\subsection{矩形脉冲抽样}
+矩形脉冲抽样可以理解为：
+\[
+f_s(t)=f(t)p(t),
+\]
+其中 $p(t)$ 是周期矩形脉冲序列。由于 $p(t)$ 本身具有离散谐波谱，因此矩形脉冲抽样也会在频域引入周期复制，但还会额外带上矩形脉冲频谱的包络影响。
+
+\subsection{频域抽样}
+利用对偶性可知：
+\begin{itemize}
+  \item 时域抽样对应频域周期延拓；
+  \item 频域抽样对应时域周期延拓。
+\end{itemize}
+
+\section{抽样定理}
+
+\subsection{基本结论}
+设连续信号 $f(t)$ 为带限信号，其频谱满足
+\[
+F(\omega)=0,\qquad |\omega|>\omega_m.
+\]
+若采用理想抽样，并满足
+\[
+\omega_s\ge 2\omega_m
+\qquad
+\text{或}
+\qquad
+f_s\ge 2f_m,
+\]
+则抽样信号可以无失真恢复原信号。
+
+\subsection{奈奎斯特采样率}
+\[
+\omega_{s,\min}=2\omega_m,\qquad
+f_{s,\min}=2f_m.
+\]
+
+\subsection{恢复方法}
+理想恢复时，通过理想低通滤波器截取抽样后频谱中间那一份原谱即可。理想低通恢复滤波器可取
+\[
+H(\ii\omega)=
+\begin{cases}
+T_s, & |\omega|\le \omega_m,\\
+0, & |\omega|>\omega_m.
+\end{cases}
+\]
+
+\subsection{混叠}
+若
+\[
+\omega_s<2\omega_m,
+\]
+则频谱副本发生重叠，称为\textbf{混叠}，此时原信号不能无失真恢复。
+
+\begin{warningbox}
+抽样定理要同时看两个条件：
+\begin{enumerate}
+  \item 原信号必须先带限；
+  \item 抽样角频率必须满足 $\omega_s\ge 2\omega_m$。
+\end{enumerate}
+只满足其中一个都不够。
+\end{warningbox}
+
+\section{本章高频结论与解题模板}
+
+\subsection{必须熟记的基本变换对}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.43\textwidth} >{\raggedright\arraybackslash}p{0.47\textwidth}}
+\toprule
+时域信号 & 频域表达 \\
+\midrule
+$\delta(t)$ & $1$ \\
+$1$ & $2\pi \delta(\omega)$ \\
+$u(t)$ & $\pi\delta(\omega)+\dfrac{1}{\ii\omega}$ \\
+$\operatorname{sgn}(t)$ & $\dfrac{2}{\ii\omega}$ \\
+$\e^{-at}u(t)$, $a>0$ & $\dfrac{1}{a+\ii\omega}$ \\
+$\e^{-a|t|}$, $a>0$ & $\dfrac{2a}{a^2+\omega^2}$ \\
+$E\left[u\left(t+\dfrac{\tau}{2}\right)-u\left(t-\dfrac{\tau}{2}\right)\right]$ & $E\tau \Sa\left(\dfrac{\omega\tau}{2}\right)$ \\
+$\e^{-(t/\tau)^2}$ & $\sqrt{\pi}\tau\,\e^{-(\omega\tau/2)^2}$（差一个幅度系数时按实际定义补） \\
+\bottomrule
+\end{longtable}
+
+\subsection{必须熟记的基本性质}
+\begin{enumerate}
+  \item 线性：时域线性组合 $\leftrightarrow$ 频域线性组合。
+  \item 时移：时域延时 $\leftrightarrow$ 频域线性移相。
+  \item 频移：时域调制 $\leftrightarrow$ 频域搬移。
+  \item 尺度变换：时域压缩 $\leftrightarrow$ 频域扩展。
+  \item 卷积定理：时域卷积 $\leftrightarrow$ 频域乘法。
+  \item 微分/积分特性：时域求导积分可以转化为频域乘除 $\ii\omega$。
+\end{enumerate}
+
+\subsection{典型题目的标准思路}
+\subsubsection{题型一：求周期信号的傅里叶级数}
+\begin{enumerate}
+  \item 先看周期 $T_1$ 和基频 $\omega_1$；
+  \item 再看对称性，尽量先消掉一半系数；
+  \item 选三角形式或指数形式；
+  \item 用一个周期积分求系数；
+  \item 最后结合频谱图解释结果。
+\end{enumerate}
+
+\subsubsection{题型二：求非周期信号傅里叶变换}
+\begin{enumerate}
+  \item 先判断能否直接用定义；
+  \item 若不能，优先联想已知变换对；
+  \item 再考虑时移、频移、尺度、微分、积分、卷积等性质；
+  \item 最后检查奇偶性、实虚性是否合理。
+\end{enumerate}
+
+\subsubsection{题型三：抽样与恢复}
+\begin{enumerate}
+  \item 先写抽样角频率 $\omega_s=2\pi/T_s$；
+  \item 再写抽样后频谱复制公式；
+  \item 判断是否与带宽 $\omega_m$ 发生重叠；
+  \item 若可恢复，再写理想低通滤波器。
+\end{enumerate}
+
+\section{课堂补充理解}
+
+\subsection{为什么正弦信号通过 LTI 系统后频率不变？}
+设输入为
+\[
+f(t)=\e^{\ii\omega t}.
+\]
+系统输出
+\[
+y(t)=f(t)*h(t)=\int_{-\infty}^{+\infty}h(\tau)\e^{\ii\omega(t-\tau)}\dd{\tau}
+=\e^{\ii\omega t}\int_{-\infty}^{+\infty}h(\tau)\e^{-\ii\omega\tau}\dd{\tau}.
+\]
+因此
+\[
+y(t)=H(\ii\omega)\e^{\ii\omega t}.
+\]
+可以看到，输出仍是原频率的复指数，只是被乘上一个复数 $H(\ii\omega)$，这就意味着只改变\textbf{幅度}和\textbf{相位}。
+
+\subsection{为什么傅里叶分析在系统课里这么重要？}
+\begin{itemize}
+  \item 对周期输入，分解成各次谐波；
+  \item 对非周期输入，分解成连续频谱；
+  \item 每个频率分量通过系统时独立响应；
+  \item 最终输出在频域只需乘以系统频率响应。
+\end{itemize}
+
+\subsection{本章最值得反复体会的三句话}
+\begin{enumerate}
+  \item \textbf{分解}：复杂信号 = 简单基函数的叠加。
+  \item \textbf{变换}：时域难题常可改写为频域简单题。
+  \item \textbf{对应}：时域的卷积、平移、压缩、求导，在频域中都有更直观的对应操作。
+\end{enumerate}
+
+\section{复习清单}
+
+\begin{itemize}
+  \item 是否会写三角形式、幅相形式、指数形式三种傅里叶级数？
+  \item 是否会用对称性快速判断系数为零？
+  \item 是否理解周期信号频谱是离散谱，非周期信号频谱是连续谱？
+  \item 是否会写常见信号的傅里叶变换对？
+  \item 是否会熟练使用时移、频移、尺度、卷积、微分、积分性质？
+  \item 是否知道周期信号傅里叶变换是冲激串？
+  \item 是否理解理想抽样后频谱复制、混叠、奈奎斯特采样率？
+\end{itemize}
+
+\begin{keypoint}
+如果把本章浓缩成一句话，那就是：\textbf{傅里叶分析把“看波形”升级成了“看频率成分”，从而把系统分析、卷积运算、抽样恢复都统一在一个框架里。}
+\end{keypoint}
+
+\end{document}
